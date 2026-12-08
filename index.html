@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="kac">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Zai Byeng-ya Lapu Namsi sha game</title>
+  <style>
+    :root {
+      --bg: #0f0b0c;
+      --panel: #1b1315;
+      --border: #4a2228;
+      --kachin-red: #d62828;
+      --kachin-gold: #f4c430;
+      --kachin-green: #2a9d8f;
+      --kachin-white: #f8f9fa;
+      --text: #f5efe6;
+      --muted: #c2b2b4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #291418 0%, var(--bg) 75%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      touch-action: manipulation;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 2px solid var(--kachin-red);
+      border-radius: 18px;
+      padding: 15px;
+      box-shadow: 0 0 28px rgba(214, 40, 40, 0.25);
+    }
+
+    .kachin-stripe {
+      height: 8px;
+      width: 100%;
+      margin-bottom: 10px;
+      border-radius: 4px;
+      background: repeating-linear-gradient(
+        135deg,
+        var(--kachin-red) 0px,
+        var(--kachin-red) 10px,
+        #111111 10px,
+        #111111 16px,
+        var(--kachin-gold) 16px,
+        var(--kachin-gold) 20px,
+        var(--kachin-white) 20px,
+        var(--kachin-white) 24px,
+        var(--kachin-green) 24px,
+        var(--kachin-green) 30px
+      );
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--kachin-gold);
+      text-shadow: 0 0 10px rgba(244, 196, 48, 0.35);
+      line-height: 1.3;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      flex: 1;
+      background: #120c0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--kachin-gold);
+      margin-top: 2px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .photo-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .photo-label {
+      flex: 1;
+      text-align: center;
+      background: #2b1a1f;
+      color: var(--kachin-gold);
+      border: 1px dashed var(--kachin-gold);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .photo-label:hover {
+      background: #3a2228;
+    }
+
+    .photo-label input {
+      display: none;
+    }
+
+    select, button {
+      background: #28191d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: 0.15s ease;
+    }
+
+    button:hover, select:hover {
+      border-color: var(--kachin-gold);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .board-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0c090a;
+      border: 2px solid var(--kachin-gold);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 10, 12, 0.78);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+      backdrop-filter: blur(2px);
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      font-size: 1.35rem;
+      color: var(--kachin-gold);
+      text-shadow: 0 0 10px rgba(244, 196, 48, 0.4);
+    }
+
+    .overlay p {
+      font-size: 0.9rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #d62828, #9e1b1b);
+      border: 1px solid var(--kachin-gold);
+      color: #fff;
+      font-weight: bold;
+      padding: 10px 24px;
+      font-size: 0.95rem;
+      border-radius: 10px;
+    }
+
+    .dpad {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      grid-template-rows: repeat(3, 50px);
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .dpad button {
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 12px;
+      background: #26171b;
+      border: 1px solid #5a2a31;
+      color: var(--kachin-gold);
+    }
+
+    .dpad .empty {
+      visibility: hidden;
+    }
+
+    .hint {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="kachin-stripe"></div>
+    <h1>🐍 Zai Byeng-ya Lapu Namsi sha game</h1>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label">Masat (Score)</div>
+        <div class="stat-value" id="score">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Tsaw Htum Masat</div>
+        <div class="stat-value" id="highScore">0</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <select id="speedSelect" aria-label="Alawan / Lanyet">
+        <option value="280">Lanyet (Slow)</option>
+        <option value="200" selected>Alap (Normal)</option>
+        <option value="135">Alawan (Fast)</option>
+      </select>
+      <div style="display:flex; gap:6px;">
+        <button id="pauseBtn">Hkring Da</button>
+        <button id="soundBtn">🔊 Nsen Hpaw</button>
+      </div>
+    </div>
+
+    <!-- ပုံများ ရွေးထည့်ရန် ခလုတ်များ -->
+    <div class="photo-bar">
+      <label class="photo-label">
+        🖼️ Shingdu Pung (BG)
+        <input type="file" id="bgInput" accept="image/*" />
+      </label>
+      <label class="photo-label">
+        👦 Lapu Baw Pung (Head)
+        <input type="file" id="headInput" accept="image/*" />
+      </label>
+    </div>
+
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="gameCanvas" width="400" height="400"></canvas>
+
+      <div class="overlay" id="overlay">
+        <h2 id="overlayTitle">Hkalum La Ga Ai!</h2>
+        <p id="overlayText">
+          Namsi ni hpe sha nna masat law law tam u.<br>
+          Shakum hte tinang hkum hpe n hkra hkra koi u.
+        </p>
+        <button class="primary-btn" id="startBtn">Ginsup Na</button>
+      </div>
+    </div>
+
+    <div class="dpad">
+      <div class="empty"></div>
+      <button data-dir="UP">▲</button>
+      <div class="empty"></div>
+      <button data-dir="LEFT">◀</button>
+      <button data-dir="DOWN">▼</button>
+      <button data-dir="RIGHT">▶</button>
+    </div>
+
+    <div class="hint">
+      Computer: Arrow Keys / WASD • Space (Hkring/Matut) • Enter (Bai Hpang)<br>
+      Phone: Screen hpe hkat (Swipe) shing nrai n-pu na button ni hte ginsup u
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const scoreEl = document.getElementById("score");
+    const highScoreEl = document.getElementById("highScore");
+    const speedSelect = document.getElementById("speedSelect");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayText = document.getElementById("overlayText");
+    const startBtn = document.getElementById("startBtn");
+    const boardWrap = document.getElementById("boardWrap");
+    const bgInput = document.getElementById("bgInput");
+    const headInput = document.getElementById("headInput");
+
+    const GRID_SIZE = 20;
+    const TILE_COUNT = canvas.width / GRID_SIZE;
+
+    let snake = [];
+    let food = { x: 10, y: 10 };
+    let dx = 1;
+    let dy = 0;
+    let nextDx = 1;
+    let nextDy = 0;
+    let score = 0;
+    let highScore = Number(localStorage.getItem("kachin_lapu_highscore")) || 0;
+    let gameLoop = null;
+    let isRunning = false;
+    let isPaused = false;
+    let soundOn = true;
+
+    highScoreEl.textContent = highScore;
+
+    // --- နောက်ခံပုံ နှင့် မြွေခေါင်း (ကလေးပုံ) ထည့်သွင်းခြင်း ---
+    const bgImg = new Image();
+    let bgLoaded = false;
+    bgImg.onload = () => { bgLoaded = true; draw(); };
+    bgImg.onerror = () => { bgLoaded = false; };
+    // Folder တစ်ခုတည်းမှာ ထားရင် အလိုအလျောက် ဖတ်ပေးပါမယ်
+    bgImg.src = "IMG_20260905_141248.jpg";
+
+    const headImg = new Image();
+    let headLoaded = false;
+    headImg.onload = () => { headLoaded = true; draw(); };
+    headImg.onerror = () => { headLoaded = false; };
+    headImg.src = "IMG_20261111_161028.jpg";
+
+    // File Picker ကနေ ပုံရွေးထည့်ခြင်း
+    bgInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { bgImg.src = ev.target.result; };
+      reader.readAsDataURL(file);
+    });
+
+    headInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { headImg.src = ev.target.result; };
+      reader.readAsDataURL(file);
+    });
+
+    // Web Audio API (Nsen ni)
+    let audioCtx = null;
+    function playTone(freq, duration, type = "sine") {
+      if (!soundOn) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function playEatSound() {
+      playTone(520, 0.08, "sine");
+      setTimeout(() => playTone(780, 0.12, "triangle"), 65);
+    }
+
+    function playGameOverSound() {
+      playTone(210, 0.18, "sawtooth");
+      setTimeout(() => playTone(140, 0.28, "sawtooth"), 160);
+    }
+
+    function initGame() {
+      snake = [
+        { x: 10, y: 10 },
+        { x: 9, y: 10 },
+        { x: 8, y: 10 }
+      ];
+      dx = 1;
+      dy = 0;
+      nextDx = 1;
+      nextDy = 0;
+      score = 0;
+      scoreEl.textContent = score;
+      isRunning = true;
+      isPaused = false;
+      pauseBtn.textContent = "Hkring Da";
+      overlay.classList.add("hidden");
+      spawnFood();
+      draw();
+      restartLoop();
+    }
+
+    function restartLoop() {
+      if (gameLoop) clearInterval(gameLoop);
+      const speed = Number(speedSelect.value);
+      gameLoop = setInterval(update, speed);
+    }
+
+    function spawnFood() {
+      let valid = false;
+      while (!valid) {
+        food = {
+          x: Math.floor(Math.random() * TILE_COUNT),
+          y: Math.floor(Math.random() * TILE_COUNT)
+        };
+        valid = !snake.some(part => part.x === food.x && part.y === food.y);
+      }
+    }
+
+    function update() {
+      if (!isRunning || isPaused) return;
+
+      dx = nextDx;
+      dy = nextDy;
+
+      const head = { x: snake[0].x + dx, y: snake[0].y + dy };
+
+      if (
+        head.x < 0 ||
+        head.x >= TILE_COUNT ||
+        head.y < 0 ||
+        head.y >= TILE_COUNT ||
+        snake.some(part => part.x === head.x && part.y === head.y)
+      ) {
+        gameOver();
+        return;
+      }
+
+      snake.unshift(head);
+
+      if (head.x === food.x && head.y === food.y) {
+        score += 10;
+        scoreEl.textContent = score;
+        playEatSound();
+        if (score > highScore) {
+          highScore = score;
+          highScoreEl.textContent = highScore;
+          localStorage.setItem("kachin_lapu_highscore", highScore);
+        }
+        spawnFood();
+      } else {
+        snake.pop();
+      }
+
+      draw();
+    }
+
+    // နောက်ခံပုံကို Canvas နဲ့ အံဝင်ခွင်ကျ (Cover) ဆွဲခြင်း
+    function drawBackground() {
+      if (bgLoaded) {
+        const imgRatio = bgImg.width / bgImg.height;
+        const canvasRatio = canvas.width / canvas.height;
+        let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
+
+        if (imgRatio > canvasRatio) {
+          sw = bgImg.height * canvasRatio;
+          sx = (bgImg.width - sw) / 2;
+        } else {
+          sh = bgImg.width / canvasRatio;
+          sy = (bgImg.height - sh) / 2;
+        }
+        ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+
+        // မြွေနဲ့ အသီးကို ရှင်းရှင်းလင်းလင်း မြင်ရအောင် ပါးပါးလေး အရိပ်အုပ်ပေးခြင်း
+        ctx.fillStyle = "rgba(10, 8, 10, 0.25)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = "#0c090a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Grid မျဉ်းပါးပါးလေးများ
+      ctx.strokeStyle = bgLoaded ? "rgba(255, 255, 255, 0.12)" : "rgba(90, 42, 49, 0.25)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= TILE_COUNT; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * GRID_SIZE, 0);
+        ctx.lineTo(i * GRID_SIZE, canvas.height);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, i * GRID_SIZE);
+        ctx.lineTo(canvas.width, i * GRID_SIZE);
+        ctx.stroke();
+      }
+    }
+
+    // Namsi (အသီး) ဆွဲခြင်း
+    function drawNamsi(x, y) {
+      const cx = x * GRID_SIZE + GRID_SIZE / 2;
+      const cy = y * GRID_SIZE + GRID_SIZE / 2 + 1;
+      const r = GRID_SIZE / 2 - 2;
+
+      ctx.save();
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = "#000000";
+
+      ctx.fillStyle = "#ff2e2e";
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+      ctx.beginPath();
+      ctx.arc(cx - 2.5, cy - 2.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "#5c3317";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r + 1);
+      ctx.lineTo(cx + 1, cy - r - 3);
+      ctx.stroke();
+
+      ctx.fillStyle = "#2ecc71";
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, cy - r - 1, 3.5, 2, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    // ကချင်ရိုးရာ ကိုယ်ထည် နှင့် ကလေးမျက်နှာ မြွေခေါင်း ဆွဲခြင်း
+    function drawKachinSnake() {
+      // ကိုယ်ထည်ကို အရင်ဆွဲပါမယ် (ခေါင်းက အပေါ်မှာ ပေါ်နေစေရန်)
+      for (let i = snake.length - 1; i >= 1; i--) {
+        const part = snake[i];
+        const px = part.x * GRID_SIZE;
+        const py = part.y * GRID_SIZE;
+        const isEven = i % 2 === 0;
+
+        ctx.fillStyle = isEven ? "#b81d24" : "#1c191a";
+        ctx.fillRect(px + 1, py + 1, GRID_SIZE - 2, GRID_SIZE - 2);
+
+        ctx.strokeStyle = isEven ? "#f4c430" : "#2a9d8f";
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(px + 1.5, py + 1.5, GRID_SIZE - 3, GRID_SIZE - 3);
+
+        // ကချင်ရိုးရာ စိန်တုံးအကွက်
+        const cx = px + GRID_SIZE / 2;
+        const cy = py + GRID_SIZE / 2;
+        ctx.fillStyle = isEven ? "#ffffff" : "#f4c430";
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 4.5);
+        ctx.lineTo(cx + 4.5, cy);
+        ctx.lineTo(cx, cy + 4.5);
+        ctx.lineTo(cx - 4.5, cy);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // မြွေခေါင်း (ကလေးမျက်နှာပုံ)
+      if (snake.length > 0) {
+        const head = snake[0];
+        const cx = head.x * GRID_SIZE + GRID_SIZE / 2;
+        const cy = head.y * GRID_SIZE + GRID_SIZE / 2;
+        // မျက်နှာလေး ရှင်းရှင်းလင်းလင်း မြင်ရအောင် ခေါင်းကို အနည်းငယ်ကြီးထားပါတယ်
+        const radius = GRID_SIZE * 0.85;
+
+        ctx.save();
+        if (headLoaded) {
+          // အဝိုင်းပုံစံ ဖြတ်ထုတ်ခြင်း (Circular Clip)
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.save();
+          ctx.clip();
+
+          // ကလေးမျက်နှာနေရာကို အတိအကျ Crop ဖြတ်၍ ဆွဲခြင်း
+          const cropSize = headImg.width * 0.44;
+          const sx = headImg.width * 0.02;
+          const sy = headImg.height * 0.16;
+
+          ctx.drawImage(
+            headImg,
+            sx, sy, cropSize, cropSize,
+            cx - radius, cy - radius, radius * 2, radius * 2
+          );
+          ctx.restore();
+
+          // ရွှေရောင် ဘောင်ကွပ်လေး
+          ctx.strokeStyle = "#f4c430";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          // ပုံမထည့်ရသေးခင် Fallback မြွေခေါင်း
+          ctx.fillStyle = "#d62828";
+          ctx.beginPath();
+          ctx.arc(cx, cy, GRID_SIZE / 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#f4c430";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    function draw() {
+      drawBackground();
+      drawNamsi(food.x, food.y);
+      drawKachinSnake();
+    }
+
+    function gameOver() {
+      isRunning = false;
+      clearInterval(gameLoop);
+      playGameOverSound();
+      overlayTitle.textContent = "Ginsup Ngut Sai!";
+      overlayText.innerHTML = `Na a Masat: <strong>${score}</strong><br>Tsaw Htum Masat: <strong>${highScore}</strong>`;
+      startBtn.textContent = "Bai Ginsup Na";
+      overlay.classList.remove("hidden");
+    }
+
+    function togglePause() {
+      if (!isRunning) return;
+      isPaused = !isPaused;
+      if (isPaused) {
+        pauseBtn.textContent = "Matut Ginsup";
+        overlayTitle.textContent = "Hkring Da Ai";
+        overlayText.textContent = "Matut ginsup na matu ndai button hpe dip u (shing nrai Spacebar dip u).";
+        startBtn.textContent = "Matut Ginsup";
+        overlay.classList.remove("hidden");
+      } else {
+        pauseBtn.textContent = "Hkring Da";
+        overlay.classList.add("hidden");
+      }
+    }
+
+    function setDirection(dir) {
+      if (!isRunning || isPaused) return;
+      if (dir === "UP" && dy !== 1) { nextDx = 0; nextDy = -1; }
+      else if (dir === "DOWN" && dy !== -1) { nextDx = 0; nextDy = 1; }
+      else if (dir === "LEFT" && dx !== 1) { nextDx = -1; nextDy = 0; }
+      else if (dir === "RIGHT" && dx !== -1) { nextDx = 1; nextDy = 0; }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      const key = e.key.toLowerCase();
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(key)) {
+        e.preventDefault();
+      }
+      if (key === "arrowup" || key === "w") setDirection("UP");
+      else if (key === "arrowdown" || key === "s") setDirection("DOWN");
+      else if (key === "arrowleft" || key === "a") setDirection("LEFT");
+      else if (key === "arrowright" || key === "d") setDirection("RIGHT");
+      else if (key === " ") togglePause();
+      else if (key === "enter" && !isRunning) initGame();
+    });
+
+    document.querySelectorAll(".dpad button").forEach(btn => {
+      btn.addEventListener("click", () => setDirection(btn.dataset.dir));
+    });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    boardWrap.addEventListener("touchstart", (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    boardWrap.addEventListener("touchend", (e) => {
+      const diffX = e.changedTouches[0].clientX - touchStartX;
+      const diffY = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(diffX) < 20 && Math.abs(diffY) < 20) return;
+
+      if (Math.abs(diffX) > Math.abs(diffY)) {
+        setDirection(diffX > 0 ? "RIGHT" : "LEFT");
+      } else {
+        setDirection(diffY > 0 ? "DOWN" : "UP");
+      }
+    }, { passive: true });
+
+    startBtn.addEventListener("click", () => {
+      if (isPaused) togglePause();
+      else initGame();
+    });
+
+    pauseBtn.addEventListener("click", togglePause);
+
+    speedSelect.addEventListener("change", () => {
+      if (isRunning && !isPaused) restartLoop();
+    });
+
+    soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      soundBtn.textContent = soundOn ? "🔊 Nsen Hpaw" : "🔇 Nsen Pat";
+    });
+
+    snake = [
+      { x: 10, y: 10 },
+      { x: 9, y: 10 },
+      { x: 8, y: 10 }
+    ];
+    draw();
+  </script>
+</body>
+</html>
